@@ -35,7 +35,8 @@ Each dork object in the `dorks` array contains:
 
 ### Main Functions (script.js)
 
-- `generateDorks()`: Core function that validates the domain, filters by category/risk/operator and generates Google search URLs with `site:domain.com` prefix
+- `generateDorks()`: Commits the current input and invalidates notices from older copy operations
+- `renderDorks(input)`: Validates the saved input, filters Dorks and renders the queries without invalidating a pending copy
 - `toggleTheme()` / `initTheme()`: Toggles and persists dark/light mode; `initTheme()` only syncs the button with the `data-theme` set by `theme-init.js`
 - `onLanguageChange()`: Re-renders state-derived labels, the help body and the live notice
 - `showHelpModal()` / `hideHelpModal()`: Help modal display
@@ -51,14 +52,14 @@ Each dork object in the `dorks` array contains:
 
 ### Keyboard Shortcuts
 
-- `Enter`: Generate only while the domain input is focused and the help modal is closed
+- `Enter`: Generate only while the domain input is focused, IME composition is not active and the help modal is closed
 - `Escape`: Close help modal
 
 ## Development
 
 - No build process required - serve static files directly
 - Keep classic scripts with conditional CommonJS exports; do not convert to ES modules
-- Direct `file://` and local HTTP are verified in Chromium
+- Direct `file://` and local HTTP are verified in Chromium and Firefox
 - Use `python -m http.server 8000 --bind 127.0.0.1` for local HTTP
 - Use `npm test` with Node 22 or newer; do not add dependencies
 - Deployed to GitHub Pages at https://ipusiron.github.io/dork-watcher/
@@ -83,6 +84,8 @@ Each dork object in the `dorks` array contains:
 - Invalid stored values fall back to validated defaults; blocked storage must not break the page
 - Keep Japanese/English help bodies in HTML and route every dynamic string through `I18n.t`
 - Hold the live notice as `{ key, values }` so a language change can re-translate it
+- Language changes render `generatedInput`, preserving unfinished input and pending copy notices; explicit generation invalidates old copies
+- Ignore `isComposing` and keyCode 229 Enter events so confirming an IME composition does not submit
 - Enter is scoped to the input; Escape and focus trapping are scoped to the open help dialog
 - Preserve existing images; screenshots are captured with the external Day020 Python script
 - Existing query descriptions and metadata identifiers remain unchanged

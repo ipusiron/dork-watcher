@@ -2,6 +2,7 @@
 const THEME_ICON = { dark: '☀️', light: '🌙' };
 
 let hasGenerated = false;
+let generatedInput = '';
 let previousFocus = null;
 let notice = null;
 let copyRevision = 0;
@@ -44,8 +45,8 @@ function onLanguageChange() {
   updateThemeIcon(document.documentElement.getAttribute('data-theme'));
   updateHelpLanguage();
   const savedNotice = notice;
-  if (hasGenerated) generateDorks();
-  // generateDorks が出す件数の通知より、表示中だった通知を優先して戻す。
+  if (hasGenerated) renderDorks(generatedInput);
+  // 再描画が出す件数の通知より、表示中だった通知を優先して戻す。
   if (savedNotice && savedNotice.key !== 'status.generated') {
     announce(savedNotice.key, savedNotice.values);
   }
@@ -109,6 +110,8 @@ document.addEventListener('DOMContentLoaded', function() {
     announce('status.styleChanged', { style, count });
   });
   document.getElementById('siteUrl').addEventListener('keydown', event => {
+    // IMEの変換確定では送信しない。229はisComposingが先にfalseになる環境への補完。
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === 'Enter' && document.getElementById('helpModal').hidden) {
       event.preventDefault();
       generateDorks();
@@ -176,7 +179,13 @@ async function copyQuery(query) {
 }
 
 function generateDorks() {
-  const input = document.getElementById('siteUrl').value.trim();
+  copyRevision++;
+  renderDorks(document.getElementById('siteUrl').value.trim());
+}
+
+function renderDorks(input) {
+  // 言語だけを変えるときは、編集中の入力や保留中のコピー操作を確定・破棄しない。
+  generatedInput = input;
   const normalized = normalizeDomain(input);
   const category = document.getElementById('categoryFilter').value;
   const risk = document.getElementById('riskFilter').value;
@@ -184,7 +193,6 @@ function generateDorks() {
   const style = document.getElementById('operatorStyle').value;
   const resultsDiv = document.getElementById('results');
   hasGenerated = true;
-  copyRevision++;
   clearNotice();
   resultsDiv.replaceChildren();
 

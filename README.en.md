@@ -111,6 +111,10 @@ crawling are the reason.
 3. Choose the operator style and the three filters to leave only the queries you want.
 4. Open the links one at a time. Use **Copy** on a row to keep the query itself.
 
+Enter used to confirm an IME composition does not generate links. Press Enter again after
+confirming the text. Changing the display language preserves the generated queries and any
+unfinished input. If a copy is still pending, its success or failure is announced in the new language.
+
 If you paste a URL, only its host is used. `https://example.com/path` becomes `example.com`,
 and `日本語.jp` becomes `xn--wgv71a119e.jp`. Input containing spaces or search operators, IP
 addresses, and malformed domains are rejected. Google's own `site:` accepts a URL prefix, but
@@ -341,7 +345,9 @@ npm test
 
 The suite covers 24 domain-normalisation cases, the 30 queries, every filter count, the colour
 contrasts, the HTML, the Japanese and English dictionaries, and the tables, images and full
-file list in the README. GitHub Actions runs the same suite on every push and pull request.
+file list in the README. It also checks IME confirmation, language changes during input edits,
+and asynchronous copy success, failure and stale notifications.
+GitHub Actions runs the same suite on every push and pull request.
 
 ## 📁 Directory structure
 
@@ -371,6 +377,7 @@ dork-watcher/
     ├── format.test.js            # Line length and readability
     ├── html.test.js              # CSP, ARIA and inline attributes
     ├── i18n.test.js              # The two dictionaries and the data-i18n wiring
+    ├── interaction.test.js       # IME, language changes and asynchronous clipboard events
     ├── query.test.js             # Query building, filter counts, operator classification
     ├── readme.test.js            # Tables, images, tree and YAML
     ├── static.test.js            # Purity, no logging, CI configuration
@@ -379,8 +386,8 @@ dork-watcher/
 
 ## 💻 Requirements
 
-A current JavaScript-capable browser: Chrome, Edge, Firefox and the like. This revision was
-verified on Chromium over HTTP and as `file://`. Opening a downloaded `index.html` directly
+A current JavaScript-capable browser: Chrome, Edge, Firefox and the like. Both Chromium and
+Firefox have been verified over HTTP and as `file://`. Opening a downloaded `index.html` directly
 still lets you build queries and use the filters. Copying depends on the browser's Clipboard
 API permissions.
 
