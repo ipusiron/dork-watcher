@@ -35,8 +35,9 @@
         <label for="siteUrl" data-i18n="input.label">対象サイトのドメイン名（例: example.com）</label
         ><br />
         <input type="text" id="siteUrl" placeholder="yourdomain.com"
-          data-i18n-placeholder="input.placeholder" />
+          data-i18n-placeholder="input.placeholder" aria-describedby="permissionNote pendingInputNote" />
         <button id="generateButton" type="button" data-i18n="input.button">チェック開始</button>
+        <p id="pendingInputNote" class="pending-input-note" role="status" aria-live="polite" hidden></p>
         <p id="permissionNote" data-i18n="input.permission">自分が管理するドメイン、または調査の許可を得たドメインだけを入力してください。</p>
       </div>
 
@@ -73,6 +74,7 @@
         </div>
       </div>
 
+      <p id="generatedTarget" class="generated-target" hidden></p>
       <p id="statusMessage" role="status" aria-live="polite"></p>
       <div id="results" class="results-section" aria-live="polite">
         <!-- Dorkの検索結果がここに出力される -->
@@ -105,6 +107,9 @@
             <li><strong>チェック開始</strong>: ボタンを押すとGoogle検索リンクが生成されます。</li>
             <li><strong>説明と結果確認</strong>: 各行の「説明」を開いて検索式の意味を読み、リンクからGoogle検索結果を確認してください。</li>
           </ol>
+
+          <p>一覧の「表示中の対象」で対象ドメインを確認できます。入力を書き換えたあとは、「チェック開始」または Enter で反映します。言語・フィルター・演算子表記を変えても、表示中の対象は変わりません。</p>
+          <p>0件は検索式の絞り込み結果であり、漏洩がないという意味ではありません。「絞り込みを解除」で3つのフィルターだけを戻せます。対象・演算子表記・編集中の入力は保たれます。</p>
 
           <h3>⚠️ 重要な注意事項</h3>
           <ul>
@@ -155,6 +160,11 @@
             <li><strong>Start Check</strong>: Click the button to generate Google search links.</li>
             <li><strong>Read and review</strong>: Open each row's Explanation to read what the query looks for, then follow its link to Google search results.</li>
           </ol>
+
+          <p>Current target shows which domain the queries use. After editing the input, choose Start Check or press Enter to apply it.
+            Changing the language, filters or operator style keeps the current target.</p>
+          <p>Zero queries means the filters exclude all queries; it does not mean there are no leaks. Clear filters resets only the three filters.
+            The target, operator style and unfinished input are preserved.</p>
 
           <h3>⚠️ Important Notes</h3>
           <ul>

@@ -36,6 +36,20 @@ function clearNotice() {
   document.getElementById('statusMessage').textContent = '';
 }
 
+function updateTargetContext() {
+  const target = normalizeDomain(generatedInput);
+  const draft = normalizeDomain(document.getElementById('siteUrl').value.trim());
+  const targetLabel = document.getElementById('generatedTarget');
+  const pending = document.getElementById('pendingInputNote');
+  targetLabel.hidden = !hasGenerated || !target.ok;
+  targetLabel.textContent = targetLabel.hidden ? '' : I18n.t('status.target', { domain: target.domain });
+  const changed = hasGenerated && target.ok && (!draft.ok || draft.domain !== target.domain);
+  pending.hidden = !changed;
+  const message = changed ? I18n.t('input.pending') : '';
+  // 同じ案内を入力の1文字ごとに読み上げ直さない。
+  if (pending.textContent !== message) pending.textContent = message;
+}
+
 function updateHelpLanguage() {
   document.getElementById('helpJa').hidden = I18n.language !== 'ja';
   document.getElementById('helpEn').hidden = I18n.language !== 'en';
@@ -100,16 +114,17 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   ['categoryFilter', 'riskFilter', 'operatorFilter'].forEach(id => {
     document.getElementById(id).addEventListener('change', () => {
-      if (hasGenerated) generateDorks();
+      if (hasGenerated) refreshDorks();
     });
   });
   styleSelect.addEventListener('change', () => {
     const style = styleSelect.value;
     writeSetting('operatorStyle', style);
-    if (hasGenerated) generateDorks();
+    if (hasGenerated) refreshDorks();
     const count = filterDorks(dorks, 'all', 'all', 'official', style).length;
     announce('status.styleChanged', { style, count });
   });
+  document.getElementById('siteUrl').addEventListener('input', updateTargetContext);
   document.getElementById('siteUrl').addEventListener('keydown', event => {
     // IMEの変換確定では送信しない。229はisComposingが先にfalseになる環境への補完。
     if (event.isComposing || event.keyCode === 229) return;
@@ -184,6 +199,21 @@ function generateDorks() {
   renderDorks(document.getElementById('siteUrl').value.trim());
 }
 
+function refreshDorks() {
+  // 絞り込みと表記変更では編集中の入力を確定しない。以前のコピー通知は破棄する。
+  copyRevision++;
+  renderDorks(generatedInput);
+}
+
+function resetFilters() {
+  ['categoryFilter', 'riskFilter', 'operatorFilter'].forEach(id => {
+    document.getElementById(id).value = 'all';
+  });
+  refreshDorks();
+  // 解除ボタンは消えるため、残る絞り込み操作へフォーカスを移す。
+  document.getElementById('categoryFilter').focus({ preventScroll: true });
+}
+
 function renderDorks(input) {
   // 言語だけを変えるときは、編集中の入力や保留中のコピー操作を確定・破棄しない。
   const previousDomain = normalizeDomain(generatedInput);
@@ -205,6 +235,7 @@ function renderDorks(input) {
     });
   }
   hasGenerated = true;
+  updateTargetContext();
   clearNotice();
   resultsDiv.replaceChildren();
 
@@ -228,7 +259,15 @@ function renderDorks(input) {
   const filtered = filterDorks(prepared, category, risk, operator);
   updateResultsCounter(filtered.length, dorks.length);
   announce('status.generated', { count: filtered.length });
-  if (filtered.length === 0) appendMessage(resultsDiv, I18n.t('status.noDorks'));
+  if (filtered.length === 0) {
+    appendMessage(resultsDiv, I18n.t('status.noDorks'));
+    const reset = document.createElement('button');
+    reset.id = 'resetFiltersButton';
+    reset.type = 'button';
+    reset.textContent = I18n.t('filter.reset');
+    reset.addEventListener('click', resetFilters);
+    resultsDiv.appendChild(reset);
+  }
 
   filtered.forEach(dork => {
     const q = dork.query;
