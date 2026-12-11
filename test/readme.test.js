@@ -77,7 +77,7 @@ test('README YAML retains identifiers, comment delimiters and block lists', () =
   ]);
 });
 
-test('README image references exist and use four new captures plus the retained DDG image', () => {
+test('README image references use the current explanation UI and retain the DDG image', () => {
   const images = [...readme.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)]
     .map(match => match[1]).filter(file => !/^https?:/.test(file));
   assert.deepEqual(images, [
@@ -85,6 +85,12 @@ test('README image references exist and use four new captures plus the retained 
     'assets/screenshot5.png', 'assets/ddg_chatgpt_share.png'
   ]);
   images.forEach(file => assert.ok(fs.statSync(path.join(root, file)).isFile(), file));
+  const english = fs.readFileSync(path.join(root, 'README.en.md'), 'utf8');
+  for (const number of [2, 3, 4, 5]) {
+    const file = `assets/en/screenshot${number}.png`;
+    assert.ok(english.includes(`](${file})`));
+    assert.ok(fs.statSync(path.join(root, file)).isFile(), file);
+  }
 });
 
 test('README tree lists every file and directory with aligned descriptions', () => {

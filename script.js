@@ -6,6 +6,7 @@ let generatedInput = '';
 let previousFocus = null;
 let notice = null;
 let copyRevision = 0;
+const openExplanations = new Set();
 
 function readSetting(key, allowed, fallback) {
   try {
@@ -185,6 +186,7 @@ function generateDorks() {
 
 function renderDorks(input) {
   // 言語だけを変えるときは、編集中の入力や保留中のコピー操作を確定・破棄しない。
+  const previousDomain = normalizeDomain(generatedInput);
   generatedInput = input;
   const normalized = normalizeDomain(input);
   const category = document.getElementById('categoryFilter').value;
@@ -192,6 +194,16 @@ function renderDorks(input) {
   const operator = document.getElementById('operatorFilter').value;
   const style = document.getElementById('operatorStyle').value;
   const resultsDiv = document.getElementById('results');
+  const focusedId = resultsDiv.contains(document.activeElement) ? document.activeElement.id : null;
+  // 同じ対象なら、絞り込みで一時的に隠れた説明も開閉状態を保持する。
+  if (!normalized.ok || normalized.domain !== previousDomain.domain) {
+    openExplanations.clear();
+  } else {
+    resultsDiv.querySelectorAll('details').forEach(details => {
+      if (details.open) openExplanations.add(details.dataset.id);
+      else openExplanations.delete(details.dataset.id);
+    });
+  }
   hasGenerated = true;
   clearNotice();
   resultsDiv.replaceChildren();
@@ -224,9 +236,9 @@ function renderDorks(input) {
     entry.className = 'dork-entry';
     entry.dataset.id = dork.id;
     const explanation = I18n.language === 'en' ? dork.explanationEn : dork.explanation;
-    entry.setAttribute('data-tooltip', explanation);
 
     const link = document.createElement('a');
+    link.id = dork.id + '-link';
     link.href = 'https://www.google.com/search?q=' + encodeURIComponent(q);
     link.textContent = q;
     link.target = '_blank';
@@ -247,12 +259,27 @@ function renderDorks(input) {
       entry.appendChild(label);
     }
     const copy = document.createElement('button');
+    copy.id = dork.id + '-copy';
     copy.type = 'button';
     copy.className = 'copy-button';
     copy.textContent = I18n.t('copy.label');
     copy.setAttribute('aria-label', I18n.t('copy.aria', { query: q }));
     copy.addEventListener('click', () => copyQuery(q));
     entry.appendChild(copy);
+
+    const details = document.createElement('details');
+    details.className = 'dork-explanation';
+    details.dataset.id = dork.id;
+    details.open = openExplanations.has(dork.id);
+    const summary = document.createElement('summary');
+    summary.id = dork.id + '-explanation';
+    summary.textContent = I18n.t('explanation.label');
+    summary.setAttribute('aria-label', I18n.t('explanation.aria', { query: q }));
+    const description = document.createElement('p');
+    description.textContent = explanation;
+    details.append(summary, description);
+    entry.appendChild(details);
     resultsDiv.appendChild(entry);
   });
+  if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
 }

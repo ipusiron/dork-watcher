@@ -7,8 +7,6 @@
   --dork-bg: #fff;
   --dork-border: #ccc;
   --dork-hover: #f0f0f0;
-  --tooltip-bg: #333;
-  --tooltip-text: #ffffff;
   --btn-primary: #007acc;
   --btn-primary-hover: #005fa3;
   --link-color: #0066cc;
@@ -32,8 +30,6 @@
   --dork-bg: #3d3d3d;
   --dork-border: #555;
   --dork-hover: #3d3d3d;
-  --tooltip-bg: #555;
-  --tooltip-text: #e0e0e0;
   --btn-primary: #0069a8;
   --btn-primary-hover: #0077bb;
   --link-color: #66b3ff;
@@ -162,36 +158,27 @@ button:hover {
   background-color: var(--risk-low);
 }
 
-/* カスタムツールチップ（行全体に対して） */
-.dork-entry[data-tooltip] {
-  cursor: help;
-}
-
-.dork-entry[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  top: 110%;
-  left: 10px;
-  background: var(--tooltip-bg);
-  color: var(--tooltip-text);
-  padding: 6px 10px;
-  border-radius: 4px;
-  white-space: normal;
+/* 開いた説明は行の中に収め、次の検索式を覆わない。 */
+.dork-explanation {
+  flex-basis: 100%;
+  min-width: 0;
   overflow-wrap: anywhere;
-  width: max-content;
-  max-width: min(90vw, 28em, calc(100% - 20px));
-  visibility: hidden;
-  font-size: 0.85em;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease-in-out;
-  z-index: 10;
 }
 
-.dork-entry[data-tooltip]:hover::after,
-.dork-entry[data-tooltip]:focus-within::after {
-  visibility: visible;
-  opacity: 1;
+.dork-explanation summary {
+  min-width: 44px;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.65em 0.35em;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--link-color);
+}
+
+.dork-explanation p {
+  margin: 0.25em 0 0.5em;
+  line-height: 1.6;
 }
 
 select {
@@ -420,6 +407,7 @@ button:focus-visible,
 select:focus-visible,
 input:focus-visible,
 a:focus-visible,
+summary:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--counter-color);
   outline-offset: 3px;
