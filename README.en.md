@@ -25,16 +25,16 @@ your checking depends on operators Google never documented.
 
 ## 📸 Screenshots
 
-![Dork list in the light theme](assets/screenshot2.png)
-> *30 Dorks generated for example.com*
+![Dork list in the light theme](assets/en/screenshot2.png)
+> *30 Dorks generated for example.com, with the first explanation open*
 
-![Dork list in the dark theme](assets/screenshot3.png)
-> *The same 30 rows in the dark theme*
+![Dork explanation at a width of 320px](assets/en/screenshot3.png)
+> *The first explanation open in the light theme at a width of 320px*
 
-![Eight file-leak Dorks rated High](assets/screenshot4.png)
+![Eight file-leak Dorks rated High](assets/en/screenshot4.png)
 > *Narrowed to the File leaks category and the High risk level: 8 rows*
 
-![Five documented Dorks in the ext: style](assets/screenshot5.png)
+![Five documented Dorks in the ext: style](assets/en/screenshot5.png)
 > *In the `ext:` style, "Documented only" leaves the 5 rows written with quotes alone*
 
 ---
@@ -96,6 +96,7 @@ crawling are the reason.
 - One-click search links straight to Google
 - Switches the operator style (`filetype:` ⇔ `ext:`)
 - Copies the query itself, not the search URL
+- Opens explanations inside each row with a tap, Enter or Space
 - Normalises and validates the domain (host extraction from a URL, IDN to punycode)
 - Help dialog covering usage and the points to watch
 - Japanese and English (`?lang=en`, saved locally, falls back to the browser language)
@@ -109,7 +110,14 @@ crawling are the reason.
 1. Enter a domain you administer, or one you have permission to investigate.
 2. Press **Start Check**, or Enter in the input box, to build the search links.
 3. Choose the operator style and the three filters to leave only the queries you want.
-4. Open the links one at a time. Use **Copy** on a row to keep the query itself.
+4. Open each row's **Explanation** to read what the query looks for, then follow its search link.
+   Use **Copy** on a row to keep the query itself.
+
+Explanations expand inside their own rows without covering the next query. Use Tab to focus
+**Explanation**, then Enter or Space to open or close it. Open states survive changes to the
+language, filters and operator style, as well as regeneration for the same domain. Changing
+the target domain or submitting invalid input closes all explanations. These states are kept
+only until the page is closed.
 
 Enter used to confirm an IME composition does not generate links. Press Enter again after
 confirming the text. Changing the display language preserves the generated queries and any
@@ -347,6 +355,8 @@ The suite covers 24 domain-normalisation cases, the 30 queries, every filter cou
 contrasts, the HTML, the Japanese and English dictionaries, and the tables, images and full
 file list in the README. It also checks IME confirmation, language changes during input edits,
 and asynchronous copy success, failure and stale notifications.
+It also checks explanation content, open states and focus across language changes, restoration
+after filtering, and resetting when the target changes.
 GitHub Actions runs the same suite on every push and pull request.
 
 ## 📁 Directory structure

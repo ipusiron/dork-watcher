@@ -23,8 +23,8 @@ function luminance(hex) {
 test('F-1 through F-6: text contrasts in both themes, including hover states', () => {
   const light = variables(':root');
   const dark = variables('[data-theme="dark"]');
-  assert.equal(Object.keys(light).length, 22);
-  assert.equal(Object.keys(dark).length, 21);
+  assert.equal(Object.keys(light).length, 20);
+  assert.equal(Object.keys(dark).length, 19);
   const pairs = [
     ['--risk-text', '--risk-high'], ['--risk-text', '--risk-medium'], ['--risk-text', '--risk-low'],
     ['--button-text', '--btn-primary'], ['--button-text', '--btn-primary-hover'],
@@ -32,7 +32,7 @@ test('F-1 through F-6: text contrasts in both themes, including hover states', (
     ['--link-color', '--dork-bg'], ['--link-visited', '--dork-bg'],
     ['--link-color', '--container-bg'], ['--link-visited', '--container-bg'],
     ['--link-color', '--dork-hover'], ['--link-visited', '--dork-hover'],
-    ['--text-color', '--bg-color'], ['--text-color', '--container-bg'], ['--tooltip-text', '--tooltip-bg']
+    ['--text-color', '--bg-color'], ['--text-color', '--container-bg'], ['--text-color', '--dork-bg']
   ];
   for (const [name, theme] of [['light', light], ['dark', { ...light, ...dark }]]) {
     for (const [foreground, background] of pairs) {

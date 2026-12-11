@@ -7,7 +7,8 @@ const vm = require('node:vm');
 // Small DOM adapter; run the actual event handlers, query builders and dictionaries.
 function createApp() {
   class Element {
-    constructor() {
+    constructor(tag = '') {
+      this.tagName = tag;
       this.value = '';
       this.textContent = '';
       this.children = [];
@@ -29,17 +30,30 @@ function createApp() {
     replaceChildren(...children) { this.children = children; }
     setAttribute(name, value) { this.attributes.set(name, value); }
     getAttribute(name) { return this.attributes.get(name); }
-    querySelectorAll() { return []; }
+    querySelectorAll(tag) {
+      return this.children.flatMap(child => [
+        ...(child.tagName === tag ? [child] : []), ...child.querySelectorAll(tag)
+      ]);
+    }
+    contains(node) { return node === this || this.children.some(child => child.contains(node)); }
+    focus() { document.activeElement = this; }
   }
   const elements = new Map();
   const element = name => {
-    if (!elements.has(name)) elements.set(name, new Element());
+    if (!elements.has(name)) {
+      const node = new Element();
+      node.id = name;
+      elements.set(name, node);
+    }
     return elements.get(name);
   };
   const document = new Element();
-  document.getElementById = element;
+  document.getElementById = name => {
+    const find = node => node.id === name ? node : node.children.map(find).find(Boolean);
+    return [...elements.values()].map(find).find(Boolean) || element(name);
+  };
   document.querySelector = element;
-  document.createElement = () => new Element();
+  document.createElement = tag => new Element(tag);
   document.documentElement = new Element();
   document.documentElement.setAttribute('data-theme', 'light');
   for (const id of ['categoryFilter', 'riskFilter', 'operatorFilter']) element(id).value = 'all';
@@ -57,13 +71,14 @@ function createApp() {
   }
   document.dispatchEvent(new Event('DOMContentLoaded'));
   return {
-    element, writes,
+    element, writes, document,
     generate(domain = 'example.com') {
       element('siteUrl').value = domain;
       element('generateButton').dispatchEvent(new Event('click'));
     },
     copy(index = 0) {
-      element('results').children[index].children.at(-1).dispatchEvent(new Event('click'));
+      element('results').children[index].children.find(child => child.className === 'copy-button')
+        .dispatchEvent(new Event('click'));
     },
     toggleLanguage() { element('langToggle').dispatchEvent(new Event('click')); },
     firstQuery() { return element('results').children.find(child => child.className === 'dork-entry').children[0].textContent; },
@@ -86,6 +101,61 @@ test('IME confirmation Enter does not generate; a subsequent ordinary Enter does
     keyCode: 13, preventDefault() { prevented = true; } });
   assert.equal(prevented, true);
   assert.match(app.firstQuery(), /^site:xn--wgv71a119e.jp /);
+});
+
+test('every Dork has a closed native explanation with a query-specific accessible label', () => {
+  const app = createApp();
+  app.generate();
+  const rows = app.element('results').children;
+  assert.equal(rows.length, 30);
+  for (const row of rows) {
+    const details = row.children.find(child => child.tagName === 'details');
+    assert.equal(details.open, false);
+    const [summary, description] = details.children;
+    assert.equal(summary.tagName, 'summary');
+    assert.equal(summary.textContent, '説明');
+    assert.equal(summary.getAttribute('aria-label'), row.children[0].textContent + ' の説明');
+    assert.ok(description.textContent.length > 0);
+    assert.equal(row.getAttribute('data-tooltip'), undefined);
+  }
+});
+
+test('language changes preserve the open explanation and focused summary while translating its contents', () => {
+  const app = createApp();
+  app.generate();
+  const firstDetails = () => app.element('results').children[0].children.find(child => child.tagName === 'details');
+  firstDetails().open = true;
+  firstDetails().children[0].focus();
+  app.toggleLanguage();
+  assert.equal(firstDetails().open, true);
+  assert.equal(firstDetails().children[0].textContent, 'Explanation');
+  assert.match(firstDetails().children[1].textContent, /^Spreadsheet files/);
+  assert.equal(app.document.activeElement, firstDetails().children[0]);
+  firstDetails().open = false;
+  app.toggleLanguage();
+  assert.equal(firstDetails().open, false);
+});
+
+test('filtering a Dork out and back keeps its explanation state; a new target resets it', () => {
+  const app = createApp();
+  app.generate();
+  const xls = () => app.element('results').children.find(child => child.dataset.id === 'file-xls');
+  const details = () => xls().children.find(child => child.tagName === 'details');
+  details().open = true;
+  app.element('categoryFilter').value = '管理系';
+  app.element('categoryFilter').dispatchEvent(new Event('change'));
+  assert.equal(xls(), undefined);
+  app.element('categoryFilter').value = 'all';
+  app.element('categoryFilter').dispatchEvent(new Event('change'));
+  assert.equal(details().open, true);
+  app.generate('https://example.com/path');
+  assert.equal(details().open, true);
+  app.generate('example.org');
+  assert.equal(details().open, false);
+  details().open = true;
+  app.generate('invalid');
+  app.generate('example.org');
+  assert.equal(details().open, false);
 });
 
 for (const outcome of ['resolve', 'reject']) {

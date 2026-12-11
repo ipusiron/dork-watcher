@@ -89,3 +89,8 @@ Each dork object in the `dorks` array contains:
 - Enter is scoped to the input; Escape and focus trapping are scoped to the open help dialog
 - Preserve existing images; screenshots are captured with the external Day020 Python script
 - Existing query descriptions and metadata identifiers remain unchanged
+- Each Dork has a native details/summary explanation inside its row; no hover overlay
+- Explanation state is keyed by Dork id in memory, retained for the same normalized domain across filters, style, language and regeneration
+- A new domain or invalid input clears explanation state; never save this state to localStorage
+- Before rebuilding results, read details.open directly so pending toggle events cannot lose state; restore the focused row control by its stable id
+- Keep summaries at least 44 by 44 CSS pixels and retain their native marker, Enter and Space behavior
