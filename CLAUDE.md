@@ -36,6 +36,9 @@ Each dork object in the `dorks` array contains:
 ### Main Functions (script.js)
 
 - `generateDorks()`: Commits the current input and invalidates notices from older copy operations
+- `refreshDorks()`: Re-renders the committed target after filter/style changes and invalidates older copy notices
+- `updateTargetContext()`: Displays the normalized target and flags a different draft without changing results
+- `resetFilters()`: Resets only the three filters and returns focus to the category selector
 - `renderDorks(input)`: Validates the saved input, filters Dorks and renders the queries without invalidating a pending copy
 - `toggleTheme()` / `initTheme()`: Toggles and persists dark/light mode; `initTheme()` only syncs the button with the `data-theme` set by `theme-init.js`
 - `onLanguageChange()`: Re-renders state-derived labels, the help body and the live notice
@@ -94,3 +97,7 @@ Each dork object in the `dorks` array contains:
 - A new domain or invalid input clears explanation state; never save this state to localStorage
 - Before rebuilding results, read details.open directly so pending toggle events cannot lose state; restore the focused row control by its stable id
 - Keep summaries at least 44 by 44 CSS pixels and retain their native marker, Enter and Space behavior
+- Only Start Check and ordinary input Enter commit a target; filter/style/language/reset operations use generatedInput
+- The pending-input notice compares normalized domains, is separate from copy notices, and avoids repeated identical live-region updates
+- Invalid explicit generation clears the target label and results as before; it does not retain a previous valid target
+- Zero-result recovery resets category/risk/operator only, preserving the style, draft input and explanation states; focus moves to categoryFilter

@@ -89,6 +89,17 @@ h1 {
   margin-bottom: 1.5em;
 }
 
+.pending-input-note {
+  border-left: 3px solid var(--counter-color);
+  padding-left: 0.75em;
+  line-height: 1.5;
+}
+
+.generated-target {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
 input[type="text"] {
   width: calc(100% - 150px);
   padding: 0.6em;

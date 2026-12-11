@@ -28,14 +28,14 @@ your checking depends on operators Google never documented.
 ![Dork list in the light theme](assets/en/screenshot2.png)
 > *30 Dorks generated for example.com, with the first explanation open*
 
-![Dork explanation at a width of 320px](assets/en/screenshot3.png)
-> *The first explanation open in the light theme at a width of 320px*
+![Unapplied input and the current target at a width of 320px](assets/en/screenshot3.png)
+> *The input is example.org, while the current target and queries still use example.com*
 
 ![Eight file-leak Dorks rated High](assets/en/screenshot4.png)
 > *Narrowed to the File leaks category and the High risk level: 8 rows*
 
-![Five documented Dorks in the ext: style](assets/en/screenshot5.png)
-> *In the `ext:` style, "Documented only" leaves the 5 rows written with quotes alone*
+![Zero matching queries and the Clear filters action](assets/en/screenshot5.png)
+> *The ext: style with File leaks and Documented only gives zero queries; Clear filters restores the list*
 
 ---
 
@@ -97,6 +97,7 @@ crawling are the reason.
 - Switches the operator style (`filetype:` ⇔ `ext:`)
 - Copies the query itself, not the search URL
 - Opens explanations inside each row with a tap, Enter or Space
+- Distinguishes the current target from unapplied input and lets you clear filters when no queries match
 - Normalises and validates the domain (host extraction from a URL, IDN to punycode)
 - Help dialog covering usage and the points to watch
 - Japanese and English (`?lang=en`, saved locally, falls back to the browser language)
@@ -112,6 +113,16 @@ crawling are the reason.
 3. Choose the operator style and the three filters to leave only the queries you want.
 4. Open each row's **Explanation** to read what the query looks for, then follow its search link.
    Use **Copy** on a row to keep the query itself.
+
+**Current target** above the list shows the normalised domain used by the queries. Editing the input
+does not change that target until you choose **Start Check** or press Enter. A notice appears when
+the input refers to a different target. Case changes or a different URL path for the same domain
+do not trigger the notice. Language, filter and operator-style changes apply to the current target.
+
+Zero queries means none of the tool's queries match the filters. It does not indicate Google search
+results or whether information has leaked. **Clear filters** returns only the category, risk and
+operator filters to **All**. It keeps the current target, operator style and unfinished input,
+and moves keyboard focus to the category selector.
 
 Explanations expand inside their own rows without covering the next query. Use Tab to focus
 **Explanation**, then Enter or Space to open or close it. Open states survive changes to the

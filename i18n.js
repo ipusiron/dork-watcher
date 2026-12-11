@@ -15,6 +15,7 @@ const I18n = (() => {
     'input.label': '対象サイトのドメイン名（例: example.com）',
     'input.placeholder': 'yourdomain.com',
     'input.button': 'チェック開始',
+    'input.pending': '入力の変更はまだ反映されていません。「チェック開始」または Enter で更新します。',
     'input.permission': '自分が管理するドメイン、または調査の許可を得たドメインだけを入力してください。',
     'filter.style': '演算子の表記：',
     'filter.styleFiletype': 'filetype:（公式）',
@@ -23,6 +24,7 @@ const I18n = (() => {
     'filter.risk': 'リスク：',
     'filter.operator': '演算子：',
     'filter.all': 'すべて',
+    'filter.reset': '絞り込みを解除',
     'filter.operatorOfficial': '公式のみ',
     'filter.operatorUnofficial': '非公式を含む',
     'category.file': 'ファイル漏洩',
@@ -34,9 +36,10 @@ const I18n = (() => {
     'risk.low': 'Low',
     'status.counter': '({count}/{total} Dorks)',
     'status.generated': '{count}件のDorkを生成しました',
+    'status.target': '表示中の対象: {domain}',
     'status.styleChanged':
       '{style}: 表記に切り替えました。公式の演算子だけで書けるDorkは{count}件になります',
-    'status.noDorks': '該当するDorkはありません。',
+    'status.noDorks': 'この条件の組み合わせに合う検索式はありません。絞り込みを緩めてください。Googleの検索結果や漏洩の有無を示すものではありません。',
     'status.searchingAs': '{input} を {domain} として検索します',
     'error.empty': '⚠️ ドメイン名を入力してください。',
     'error.whitespace':
@@ -70,6 +73,7 @@ const I18n = (() => {
     'input.label': 'Target domain name (e.g. example.com)',
     'input.placeholder': 'yourdomain.com',
     'input.button': 'Start Check',
+    'input.pending': 'Your input changes have not been applied. Choose Start Check or press Enter to update the target.',
     'input.permission':
       'Enter only a domain you manage, or one you have permission to investigate.',
     'filter.style': 'Operator style:',
@@ -79,6 +83,7 @@ const I18n = (() => {
     'filter.risk': 'Risk:',
     'filter.operator': 'Operators:',
     'filter.all': 'All',
+    'filter.reset': 'Clear filters',
     'filter.operatorOfficial': 'Documented only',
     'filter.operatorUnofficial': 'Includes undocumented',
     'category.file': 'File leaks',
@@ -90,9 +95,11 @@ const I18n = (() => {
     'risk.low': 'Low',
     'status.counter': '({count}/{total} Dorks)',
     'status.generated': 'Generated {count} Dorks',
+    'status.target': 'Current target: {domain}',
     'status.styleChanged':
       'Switched to the {style}: style. {count} Dorks use documented operators only.',
-    'status.noDorks': 'No matching Dorks found.',
+    'status.noDorks': 'No queries match this combination of filters. Broaden or clear the filters. '
+      + 'This does not indicate Google search results or whether information has leaked.',
     'status.searchingAs': 'Searching as {domain} (you entered {input})',
     'error.empty': '⚠️ Enter a domain name.',
     'error.whitespace':
